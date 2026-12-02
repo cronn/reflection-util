@@ -20,6 +20,9 @@ public class MethodCaptor {
 
   private final AtomicReference<Method> capturedMethod = new AtomicReference<>();
 
+  /** Not for direct use. */
+  public MethodCaptor() {}
+
   void capture(Method method) {
     Method existing = capturedMethod.getAndSet(method);
     Assert.isNull(
@@ -36,6 +39,13 @@ public class MethodCaptor {
     return method;
   }
 
+  /**
+   * Called by the generated proxy for every intercepted method.
+   *
+   * @param method the invoked method
+   * @param methodCaptor the captor of the proxy instance
+   * @return the default value of the return type, so that the invocation of the getter succeeds
+   */
   @RuntimeType
   public static Object intercept(
       @Origin Method method, @FieldValue(FIELD_NAME) MethodCaptor methodCaptor) {

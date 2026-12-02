@@ -7,6 +7,13 @@ public final class ClassValues {
 
   private ClassValues() {}
 
+  /**
+   * Creates a {@link ClassValue} that computes its values with the given function.
+   *
+   * @param mapper computes the value for a class on first access
+   * @param <T> the value type
+   * @return the class value
+   */
   public static <T> ClassValue<T> create(Function<Class<?>, T> mapper) {
     return new ClassValue<>() {
       @Override
