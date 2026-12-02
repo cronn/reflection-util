@@ -13,17 +13,40 @@ import java.util.Map;
 import java.util.Objects;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * Read-only view of a collection whose elements are wrapped into immutable proxies when they are
+ * accessed, see {@link ImmutableProxy#create(Collection, ImmutableProxyOption...)}. All modifying
+ * methods throw {@link UnsupportedOperationException}.
+ *
+ * <p>Internal: only public because {@link ImmutableProxy} creates it from another package, and it
+ * cannot move without breaking the deserialization of existing views. Not part of the API, use the
+ * type that {@code ImmutableProxy.create} returns.
+ *
+ * @param <E> the element type
+ */
 public class DeepImmutableCollection<E> extends AbstractCollection<E>
     implements Collection<E>, Immutable, Serializable {
 
   @Serial private static final long serialVersionUID = 1L;
 
+  /** The wrapped collection. */
   private final Collection<E> delegate;
+
+  /** The options for wrapping the elements. */
   protected final ImmutableProxyOption[] options;
+
+  /** The message of the exception thrown on modification. */
   private final String immutableMessage;
 
+  /** The proxies of the elements by identity of the original. */
   private final Map<E, E> immutableProxyCache = new IdentityHashMap<>();
 
+  /**
+   * Creates a view of the collection.
+   *
+   * @param delegate the collection to wrap, not {@code null}
+   * @param options the options to apply to the elements
+   */
   public DeepImmutableCollection(Collection<E> delegate, ImmutableProxyOption[] options) {
     this(delegate, options, "This collection is immutable");
   }

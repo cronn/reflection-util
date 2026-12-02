@@ -22,6 +22,19 @@ public final class GenericImmutableProxyForwarder {
 
   private GenericImmutableProxyForwarder() {}
 
+  /**
+   * Forwards the call to the delegate and wraps the result into an immutable proxy unless it is
+   * immutable or the method is annotated with {@link ReadOnly#proxyReturnValue() proxyReturnValue =
+   * false}.
+   *
+   * @param method the invoked method
+   * @param delegate the original object
+   * @param options the options of the proxy, may be {@code null}
+   * @param args the arguments of the invocation
+   * @return the result of the delegate, possibly wrapped
+   * @throws InvocationTargetException if the delegate throws
+   * @throws IllegalAccessException if the method is not accessible
+   */
   @RuntimeType
   public static Object forward(
       @Origin Method method,

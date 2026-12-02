@@ -6,6 +6,7 @@ import de.cronn.reflection.util.ClassUtils;
 import de.cronn.reflection.util.ClassValues;
 import de.cronn.reflection.util.PropertyUtils;
 import de.cronn.reflection.util.RecordUtils;
+import de.cronn.reflection.util.ReflectionRuntimeException;
 import de.cronn.reflection.util.immutable.collection.DeepImmutableCollection;
 import de.cronn.reflection.util.immutable.collection.DeepImmutableList;
 import de.cronn.reflection.util.immutable.collection.DeepImmutableMap;
@@ -59,6 +60,8 @@ import org.objenesis.ObjenesisHelper;
  *
  * <p>Apart from records and immutable types, final classes are rejected, as are classes with public
  * final methods, unless such a method is annotated with {@link ReadOnly}.
+ *
+ * {@snippet file="de/cronn/reflection/util/JavadocExamplesTest.java" region="immutableProxyDeep"}
  */
 public final class ImmutableProxy {
 
@@ -70,6 +73,21 @@ public final class ImmutableProxy {
 
   private ImmutableProxy() {}
 
+  /**
+   * Creates a read-only view of the given object, see the class description. Lists, sets and maps
+   * are delegated to the respective overloads. The proxy is created without copying and reflects
+   * later changes of the original.
+   *
+   * {@snippet file="de/cronn/reflection/util/JavadocExamplesTest.java" region="immutableProxy"}
+   *
+   * @param instance the object to wrap, may be {@code null}
+   * @param options the options to apply, also to nested objects
+   * @param <T> the type of the object
+   * @return the proxy, or the instance itself if it is {@code null}, of an immutable type or
+   *     already a proxy
+   * @throws IllegalArgumentException if the instance cannot be proxied, for example because it is a
+   *     final class or a record that needs {@link ImmutableProxyOption#ALLOW_CLONING_RECORDS}
+   */
   public static <T> T create(T instance, ImmutableProxyOption... options) {
     if (isImmutable(instance)) {
       return instance;
@@ -112,27 +130,77 @@ public final class ImmutableProxy {
     return proxy;
   }
 
+  /**
+   * Creates a read-only view of the collection. The elements are wrapped into immutable proxies
+   * when they are accessed. Changes of the original remain visible.
+   *
+   * @param collection the collection to wrap
+   * @param options the options to apply to the elements
+   * @param <T> the element type
+   * @return the unmodifiable view, which throws {@link UnsupportedOperationException} on
+   *     modification
+   */
   @UnmodifiableView
   public static <T> Collection<T> create(
       Collection<T> collection, ImmutableProxyOption... options) {
     return new DeepImmutableCollection<>(collection, options);
   }
 
+  /**
+   * Creates a read-only view of the list. The elements are wrapped into immutable proxies when they
+   * are accessed. Changes of the original remain visible.
+   *
+   * @param list the list to wrap
+   * @param options the options to apply to the elements
+   * @param <T> the element type
+   * @return the unmodifiable view, which throws {@link UnsupportedOperationException} on
+   *     modification
+   */
   @UnmodifiableView
   public static <T> List<T> create(List<T> list, ImmutableProxyOption... options) {
     return new DeepImmutableList<>(list, options);
   }
 
+  /**
+   * Creates a read-only view of the set. The elements are wrapped into immutable proxies when they
+   * are accessed. Changes of the original remain visible.
+   *
+   * @param set the set to wrap
+   * @param options the options to apply to the elements
+   * @param <T> the element type
+   * @return the unmodifiable view, which throws {@link UnsupportedOperationException} on
+   *     modification
+   */
   @UnmodifiableView
   public static <T> Set<T> create(Set<T> set, ImmutableProxyOption... options) {
     return new DeepImmutableSet<>(set, options);
   }
 
+  /**
+   * Creates a read-only view of the map. Keys and values are wrapped into immutable proxies when
+   * they are accessed. Changes of the original remain visible.
+   *
+   * @param map the map to wrap
+   * @param options the options to apply to the keys and values
+   * @param <K> the key type
+   * @param <V> the value type
+   * @return the unmodifiable view, which throws {@link UnsupportedOperationException} on
+   *     modification
+   */
   @UnmodifiableView
   public static <K, V> Map<K, V> create(Map<K, V> map, ImmutableProxyOption... options) {
     return new DeepImmutableMap<>(map, options);
   }
 
+  /**
+   * Returns the original object of a proxy created for a bean.
+   *
+   * @param immutableProxy the proxy, or any other object
+   * @param <T> the type of the object
+   * @return the original object, or the argument itself if it is not an immutable proxy
+   * @throws ReflectionRuntimeException if the argument is a collection or map view, which has no
+   *     accessible delegate
+   */
   public static <T> T unwrap(T immutableProxy) {
     if (!isImmutableProxy(immutableProxy)) {
       return immutableProxy;
@@ -148,6 +216,15 @@ public final class ImmutableProxy {
     return isImmutable(value.getClass());
   }
 
+  /**
+   * Checks whether instances of the type can be returned without a proxy because they cannot be
+   * modified. These are immutable proxies, strings, primitives and their wrappers, {@link
+   * BigDecimal}, {@link Temporal}, {@link TemporalAmount}, {@link UUID}, {@link File}, {@link
+   * Path}, {@link URI}, enums and records whose components are all of immutable types.
+   *
+   * @param type the type to check
+   * @return {@code true} if the type is immutable
+   */
   public static boolean isImmutable(Class<?> type) {
     if (isImmutableProxyClass(type)) {
       return true;
@@ -334,6 +411,12 @@ public final class ImmutableProxy {
         .isEmpty();
   }
 
+  /**
+   * Checks whether the object is a proxy or collection view created by this class.
+   *
+   * @param object the object to check, may be {@code null}
+   * @return {@code true} if the object is {@link Immutable}, {@code false} also for {@code null}
+   */
   public static boolean isImmutableProxy(Object object) {
     if (object == null) {
       return false;
@@ -341,6 +424,12 @@ public final class ImmutableProxy {
     return isImmutableProxyClass(object.getClass());
   }
 
+  /**
+   * Checks whether the class is a proxy or collection view class created by this class.
+   *
+   * @param beanClass the class to check
+   * @return {@code true} if the class implements {@link Immutable}
+   */
   public static boolean isImmutableProxyClass(Class<?> beanClass) {
     return Immutable.class.isAssignableFrom(beanClass);
   }
