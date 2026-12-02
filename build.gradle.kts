@@ -1,5 +1,3 @@
-import org.jreleaser.model.Active
-
 buildscript {
     repositories {
         mavenCentral()
@@ -14,7 +12,6 @@ plugins {
     jacoco
     `maven-publish`
     signing
-    id("org.jreleaser") version "latest.release"
     id("org.sonarqube") version "latest.release"
     id("com.diffplug.spotless") version "latest.release"
 }
@@ -127,37 +124,11 @@ publishing {
             }
         }
     }
-    repositories {
-        maven {
-            name = "staging"
-            url = uri(layout.buildDirectory.dir("staging-deploy"))
-        }
-    }
 }
 
 signing {
     useGpgCmd()
     sign(publishing.publications["mavenJava"])
-}
-
-jreleaser {
-    signing {
-        signing {
-            active = Active.NEVER
-        }
-    }
-    deploy {
-        maven {
-            mavenCentral {
-                create("sonatype") {
-                    active = Active.RELEASE
-                    sign = false
-                    url = "https://central.sonatype.com/api/v1/publisher"
-                    stagingRepository("build/staging-deploy")
-                }
-            }
-        }
-    }
 }
 
 tasks.test {
