@@ -59,6 +59,15 @@ val sourcesJar =
         dependsOn(tasks.classes)
     }
 
+tasks.javadoc {
+    (options as StandardJavadocDocletOptions).apply {
+        addBooleanOption("Xdoclint:all", true)
+        addBooleanOption("Werror", true)
+        addStringOption("-snippet-path", file("src/test/java").path)
+        links("https://docs.oracle.com/en/java/javase/21/docs/api/")
+    }
+}
+
 val javadocJar =
     tasks.register<Jar>("javadocJar") {
         archiveClassifier = "javadoc"
