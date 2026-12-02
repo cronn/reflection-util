@@ -1,5 +1,6 @@
 package de.cronn.reflection.util.immutable;
 
+/** Options for {@link ImmutableProxy}. */
 public enum ImmutableProxyOption {
   /**
    * Allow cloning of records if at least one of the record components is not clearly an immutable

@@ -17,6 +17,8 @@ public @interface ReadOnly {
   /**
    * Whether the return value is wrapped in an immutable proxy. Set to {@code false} if the method
    * returns a value that the caller is allowed to modify, such as a copy.
+   *
+   * @return {@code true} to wrap the return value, {@code false} to return it as it is
    */
   boolean proxyReturnValue() default true;
 }

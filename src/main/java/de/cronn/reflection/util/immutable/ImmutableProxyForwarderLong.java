@@ -11,6 +11,16 @@ public final class ImmutableProxyForwarderLong {
 
   private ImmutableProxyForwarderLong() {}
 
+  /**
+   * Forwards the call to the delegate.
+   *
+   * @param method the invoked method
+   * @param delegate the original object
+   * @param args the arguments of the invocation
+   * @return the result of the delegate
+   * @throws InvocationTargetException if the delegate throws
+   * @throws IllegalAccessException if the method is not accessible
+   */
   public static Long forward(
       @Origin Method method,
       @FieldValue(ImmutableProxy.DELEGATE_FIELD_NAME) Object delegate,
