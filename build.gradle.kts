@@ -17,7 +17,7 @@ plugins {
 }
 
 group = "de.cronn"
-version = "2.20.0"
+version = "2.21.0-SNAPSHOT"
 
 System.getenv("BUILD_NUMBER")?.let { buildNumber ->
     version = "$version-SNAPSHOT-b$buildNumber"
