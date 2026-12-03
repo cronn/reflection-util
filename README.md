@@ -17,7 +17,7 @@ Add the following Maven dependency to your project:
 <dependency>
     <groupId>de.cronn</groupId>
     <artifactId>reflection-util</artifactId>
-    <version>2.19.1</version>
+    <version>2.20.0</version>
 </dependency>
 ```
 
