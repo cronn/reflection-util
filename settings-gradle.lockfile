@@ -4,6 +4,6 @@
 com.gradleup.gratatouille:gratatouille-runtime:0.2.3=classpath
 com.gradleup.nmcp.settings:com.gradleup.nmcp.settings.gradle.plugin:1.6.2=classpath
 com.gradleup.nmcp:nmcp:1.6.2=classpath
-org.jetbrains.kotlin:kotlin-stdlib:2.4.10=classpath
+org.jetbrains.kotlin:kotlin-stdlib:2.4.21=classpath
 org.jetbrains:annotations:13.0=classpath
 empty=
